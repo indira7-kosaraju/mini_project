@@ -1,4 +1,4 @@
-# Fitness Club Management System (Frontend Only)
+# Fitness Club Management System 
 
 A React frontend for a fitness club: members pick plans and trainers, view workout and diet plans, and keep a personal event calendar. Trainers manage plans for their clients, and admins manage users and coupons.
 
