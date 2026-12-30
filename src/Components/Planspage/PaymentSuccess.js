@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { activateMembership } from "../../services/mockApi";
+import { activateMembership } from "../../services/api";
 
 const PaymentSuccess = () => {
     const navigate = useNavigate();

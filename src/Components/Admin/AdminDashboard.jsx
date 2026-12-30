@@ -7,8 +7,9 @@ import {
     adminUpdateMember,
     adminUpdateTrainer,
     adminDeleteMember,
-    adminDeleteTrainer
-} from '../../services/mockApi';
+    adminDeleteTrainer,
+    clearAdminSession
+} from '../../services/api';
 import toast from 'react-hot-toast';
 
 const AdminDashboard = () => {
@@ -45,8 +46,7 @@ const AdminDashboard = () => {
     };
 
     const handleLogout = () => {
-        localStorage.removeItem('adminToken');
-        localStorage.removeItem('adminEmail');
+        clearAdminSession();
         navigate('/');
         toast.success('Logged out successfully');
     };

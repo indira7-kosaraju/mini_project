@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Users, Calendar, TrendingUp, MessageSquare, Award, Search, Plus, Edit2, X } from 'lucide-react';
-import { getTrainerMembers, getWorkoutPlan, getDietPlan, saveWorkoutPlan, saveDietPlan } from "../../services/mockApi";
+import { getTrainerMembers, getWorkoutPlan, getDietPlan, saveWorkoutPlan, saveDietPlan } from "../../services/api";
 import ProfileDropdown from "../ProfileDropdown/ProfileDropdown";
 import toast from 'react-hot-toast';
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const emptyWorkoutPlan = () => ({ weeklyPlan: DAYS.map((day) => ({ day, exercises: [] })) });
+const emptyDietPlan = () => ({ weeklyPlan: DAYS.map((day) => ({ day, meals: [] })) });
 
 const Trainerdashboard = () => {
     const [members, setMembers] = useState([]);
@@ -18,29 +22,9 @@ const Trainerdashboard = () => {
     const [currentWorkoutPlan, setCurrentWorkoutPlan] = useState(null);
     const [currentDietPlan, setCurrentDietPlan] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
-    const [workoutPlan, setWorkoutPlan] = useState({
-        weeklyPlan: [
-            { day: "Monday", exercises: [] },
-            { day: "Tuesday", exercises: [] },
-            { day: "Wednesday", exercises: [] },
-            { day: "Thursday", exercises: [] },
-            { day: "Friday", exercises: [] },
-            { day: "Saturday", exercises: [] },
-            { day: "Sunday", exercises: [] }
-        ]
-    });
+    const [workoutPlan, setWorkoutPlan] = useState(emptyWorkoutPlan);
 
-    const [dietPlan, setDietPlan] = useState({
-        weeklyPlan: [
-            { day: "Monday", meals: [] },
-            { day: "Tuesday", meals: [] },
-            { day: "Wednesday", meals: [] },
-            { day: "Thursday", meals: [] },
-            { day: "Friday", meals: [] },
-            { day: "Saturday", meals: [] },
-            { day: "Sunday", meals: [] }
-        ]
-    });
+    const [dietPlan, setDietPlan] = useState(emptyDietPlan);
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -69,24 +53,26 @@ const Trainerdashboard = () => {
         }
     };
 
+    // Loads the member's plans into the forms. Members without a plan get an empty form,
+    // otherwise the previously opened member's plan would be shown (and saved) for them.
+    // Returns null when loading fails so that no form opens with the wrong data.
     const fetchCurrentPlans = async (memberId) => {
         try {
-            // Fetch current workout plan
-            const workoutData = await getWorkoutPlan(memberId);
-            if (workoutData) {
-                setCurrentWorkoutPlan(workoutData);
-                setWorkoutPlan(workoutData); // Set for editing
-            }
+            const [workoutData, dietData] = await Promise.all([
+                getWorkoutPlan(memberId),
+                getDietPlan(memberId)
+            ]);
 
-            // Fetch current diet plan
-            const dietData = await getDietPlan(memberId);
-            if (dietData) {
-                setCurrentDietPlan(dietData);
-                setDietPlan(dietData); // Set for editing
-            }
+            setCurrentWorkoutPlan(workoutData);
+            setWorkoutPlan(workoutData || emptyWorkoutPlan());
+            setCurrentDietPlan(dietData);
+            setDietPlan(dietData || emptyDietPlan());
+
+            return { workoutData, dietData };
         } catch (error) {
             console.error('Error fetching current plans:', error);
             toast.error('Failed to fetch current plans');
+            return null;
         }
     };
 
@@ -253,9 +239,9 @@ const Trainerdashboard = () => {
                             <div className="flex items-center space-x-4 mb-4">
                                 <div className="w-16 h-16 bg-gray-700 rounded-full flex items-center justify-center">
                                     {member.gender === 'male' ? (
-                                        <img src="/male.png" alt="Male" className="w-12 h-12" />
+                                        <img src={`${process.env.PUBLIC_URL}/male.png`} alt="Male" className="w-12 h-12" />
                                     ) : (
-                                        <img src="/female.png" alt="Female" className="w-12 h-12" />
+                                        <img src={`${process.env.PUBLIC_URL}/female.png`} alt="Female" className="w-12 h-12" />
                                     )}
                                 </div>
                                 <div>
@@ -279,13 +265,14 @@ const Trainerdashboard = () => {
                                 <button 
                                     onClick={async () => {
                                         setSelectedMember(member);
-                                        await fetchCurrentPlans(member._id);
-                                        setIsEditing(!!currentWorkoutPlan);
+                                        const plans = await fetchCurrentPlans(member._id);
+                                        if (!plans) return;
+                                        setIsEditing(!!plans.workoutData);
                                         setShowWorkoutForm(true);
                                     }}
                                     className="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center"
                                 >
-                                    {currentWorkoutPlan ? (
+                                    {currentWorkoutPlan?.memberId === member._id ? (
                                         <>
                                             <Edit2 size={16} className="mr-2" />
                                             Edit Workout Plan
@@ -300,13 +287,14 @@ const Trainerdashboard = () => {
                                 <button 
                                     onClick={async () => {
                                         setSelectedMember(member);
-                                        await fetchCurrentPlans(member._id);
-                                        setIsEditing(!!currentDietPlan);
+                                        const plans = await fetchCurrentPlans(member._id);
+                                        if (!plans) return;
+                                        setIsEditing(!!plans.dietData);
                                         setShowDietForm(true);
                                     }}
                                     className="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center"
                                 >
-                                    {currentDietPlan ? (
+                                    {currentDietPlan?.memberId === member._id ? (
                                         <>
                                             <Edit2 size={16} className="mr-2" />
                                             Edit Diet Plan
