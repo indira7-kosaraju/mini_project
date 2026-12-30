@@ -20,7 +20,7 @@ import AdminCoupons from './Components/Admin/AdminCoupons';
 
 function App() {
   return (
-    <Router basename="/mini_project">
+    <Router basename={process.env.PUBLIC_URL || '/'}>
       <Toaster
         position="top-right"
         toastOptions={{

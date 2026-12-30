@@ -2,7 +2,6 @@
   "name": "fitness",
   "version": "0.0.0",
   "private": true,
-  "homepage": "https://indira7-kosaraju.github.io/mini_project",
   "dependencies": {
     "autoprefixer": "10.4.17",
     "framer-motion": "6.5.1",
@@ -20,7 +19,7 @@
     "zustand": "5.0.3"
   },
   "scripts": {
-    "predeploy": "npm run build && cp build/index.html build/404.html",
+    "predeploy": "PUBLIC_URL=/mini_project npm run build && cp build/index.html build/404.html",
     "deploy": "gh-pages -d build",
     "start": "react-scripts start",
     "server": "npm --prefix server start",
