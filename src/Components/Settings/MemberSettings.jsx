@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Save, ArrowLeft } from 'lucide-react';
-import { getMemberProfile, updateMemberProfile } from '../../services/mockApi';
+import { getMemberProfile, updateMemberProfile } from '../../services/api';
 import toast from 'react-hot-toast';
 
 const MemberSettings = () => {

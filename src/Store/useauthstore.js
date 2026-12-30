@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { login as demoLogin } from '../services/mockApi';
+import { login as loginRequest, clearUserSession } from '../services/api';
 
 export const useauthstore = create((set) => ({
     authuser: localStorage.getItem('username'),
@@ -7,7 +7,7 @@ export const useauthstore = create((set) => ({
     login: async (formData) => {
         set({ isLoggingIn: true });
         try {
-            const data = await demoLogin(formData);
+            const data = await loginRequest(formData);
 
             localStorage.setItem('username', data.username);
             set({ authuser: data.username });
@@ -21,11 +21,7 @@ export const useauthstore = create((set) => ({
         }
     },
     logout: () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('username');
-        localStorage.removeItem('userType');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('trainerName');
+        clearUserSession();
         set({ authuser: null });
     }
 }));

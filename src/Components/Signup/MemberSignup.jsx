@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { signupMember } from "../../services/mockApi";
+import { signupMember } from "../../services/api";
 import toast from 'react-hot-toast';
+import boxerImage from '../../assets/front-view-male-boxer-posing.jpg';
 
 const MemberSignup = () => {
     const [formData, setFormData] = useState({
@@ -53,7 +54,7 @@ const MemberSignup = () => {
 
     return (
         <div className="min-h-screen bg-gray-900 py-12 px-4 sm:px-6 lg:px-8 bg-cover bg-center"
-             style={{ backgroundImage: "linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('/src/assets/front-view-male-boxer-posing.jpg')" }}>
+             style={{ backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url(${boxerImage})` }}>
             <div className="max-w-3xl mx-auto">
                 <div className="text-center mb-8">
                     <h2 className="text-4xl font-bold text-white">

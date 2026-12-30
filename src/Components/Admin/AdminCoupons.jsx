@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Edit, Trash2, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { getCoupons, createCoupon, updateCoupon, deleteCoupon } from '../../services/mockApi';
+import { getCoupons, createCoupon, updateCoupon, deleteCoupon } from '../../services/api';
 
 const AdminCoupons = () => {
     const [coupons, setCoupons] = useState([]);

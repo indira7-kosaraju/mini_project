@@ -3,11 +3,12 @@ import Login from './Components/Login/login';
 import Home from './Components/Home/Home';
 import Memberdashboard from './Components/Memberdashboard/memberdashboard';
 import Trainerdashboard from './Components/Trainerdashboard/trainerdashboard';
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import MemberSignup from './Components/Signup/MemberSignup';
 import TrainerSignup from './Components/Signup/TrainerSignup';
 import Planspage from './Components/Planspage/planspage';
 import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
+import GuestRoute from './Components/ProtectedRoute/GuestRoute';
 import AdminRoute from './Components/ProtectedRoute/AdminRoute';
 import { Toaster } from 'react-hot-toast';
 import MemberSettings from './Components/Settings/MemberSettings';
@@ -18,8 +19,6 @@ import AdminCoupons from './Components/Admin/AdminCoupons';
 
 
 function App() {
-  const isAuthenticated = localStorage.getItem('token');
-
   return (
     <Router basename="/mini_project">
       <Toaster
@@ -50,27 +49,27 @@ function App() {
         <Route 
           path="/member-signup" 
           element={
-            isAuthenticated ? 
-            <Navigate to="/memberdashboard" /> : 
-            <MemberSignup />
+            <GuestRoute>
+              <MemberSignup />
+            </GuestRoute>
           } 
         />
         
         <Route 
           path="/trainer-signup" 
           element={
-            isAuthenticated ? 
-            <Navigate to="/trainerdashboard" /> : 
-            <TrainerSignup />
+            <GuestRoute>
+              <TrainerSignup />
+            </GuestRoute>
           } 
         />
         
         <Route 
           path="/login" 
           element={
-            isAuthenticated ? 
-            <Navigate to={`/${localStorage.getItem('userType')}dashboard`} /> : 
-            <Login />
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
           } 
         />
         

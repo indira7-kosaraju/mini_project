@@ -14,7 +14,7 @@ import {
     createEvent,
     updateEvent,
     deleteEvent
-} from "../../services/mockApi";
+} from "../../services/api";
 import "./styles.css";
 import ProfileDropdown from "../ProfileDropdown/ProfileDropdown";
 import toast from 'react-hot-toast';
@@ -251,7 +251,7 @@ const MemberDashboard = () => {
     ];
 
     const renderCurrentPlan = () => {
-        if (!currentPlan) {
+        if (!currentPlan?.type) {
             return (
                 <div className="bg-gray-800 p-6 rounded-xl shadow-lg">
                     <h3 className="text-xl font-semibold text-white mb-4">No Active Plan</h3>

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { adminLogin } from '../../services/api';
 import toast from 'react-hot-toast';
+import boxerImage from '../../assets/front-view-male-boxer-posing.jpg';
 
 const AdminLogin = () => {
     const [formData, setFormData] = useState({
@@ -15,34 +17,28 @@ const AdminLogin = () => {
         setFormData({ ...formData, [name]: value });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
 
-        // Hardcoded admin credentials
-        const adminEmail = 'e@e.com';
-        const adminPassword = '123456';
+        try {
+            const data = await adminLogin(formData);
 
-        if (formData.email === adminEmail && formData.password === adminPassword) {
-            // Set admin token in localStorage
-            localStorage.setItem('adminToken', 'admin-demo-token');
-            localStorage.setItem('adminEmail', formData.email);
-            
-            // Use setTimeout to ensure state updates before navigation
-            setTimeout(() => {
-                navigate('/admin/dashboard');
-                toast.success('Admin login successful!');
-                setLoading(false);
-            }, 100);
-        } else {
-            toast.error('Invalid admin credentials');
+            localStorage.setItem('adminToken', data.token);
+            localStorage.setItem('adminEmail', data.email);
+
+            navigate('/admin/dashboard');
+            toast.success('Admin login successful!');
+        } catch (error) {
+            toast.error(error.message || 'Invalid admin credentials');
+        } finally {
             setLoading(false);
         }
     };
 
     return (
         <div className="min-h-screen bg-gray-900 py-12 px-4 sm:px-6 lg:px-8 bg-cover bg-center"
-             style={{ backgroundImage: "linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('/src/assets/front-view-male-boxer-posing.jpg')" }}>
+             style={{ backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url(${boxerImage})` }}>
             <div className="max-w-md mx-auto">
                 <div className="text-center mb-8">
                     <h2 className="text-4xl font-bold text-white">

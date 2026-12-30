@@ -23,6 +23,8 @@
     "predeploy": "npm run build && cp build/index.html build/404.html",
     "deploy": "gh-pages -d build",
     "start": "react-scripts start",
+    "server": "npm --prefix server start",
+    "seed": "npm --prefix server run seed --",
     "build": "react-scripts build",
     "test": "react-scripts test --env=jsdom",
     "eject": "react-scripts eject"

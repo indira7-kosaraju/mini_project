@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check, ArrowRight, Tag } from "lucide-react";
-import { getMemberProfile, activateMembership, validateCoupon } from "../../services/mockApi";
+import { getMemberProfile, activateMembership, validateCoupon } from "../../services/api";
 import ProfileDropdown from "../ProfileDropdown/ProfileDropdown";
 import toast from "react-hot-toast";
 import { plansData } from "../../data/plansData";
@@ -43,12 +43,17 @@ const Planspage = () => {
       return;
     }
 
-    const coupon = await validateCoupon(couponCode.trim().toUpperCase());
-    if (coupon) {
-      setAppliedCoupon(coupon);
-      toast.success(`${coupon.discount}% coupon applied`);
-    } else {
-      toast.error("Invalid coupon");
+    try {
+      const coupon = await validateCoupon(couponCode.trim().toUpperCase());
+      if (coupon) {
+        setAppliedCoupon(coupon);
+        toast.success(`${coupon.discount}% coupon applied`);
+      } else {
+        toast.error("Invalid coupon");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error(err.message);
     }
   };
 
@@ -62,15 +67,11 @@ const Planspage = () => {
     try {
       setLoading(true);
 
-      const finalPrice = getFinalPrice(plan.price);
-
       // fake delay (demo payment)
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
-      // activate membership (demo - stored in localStorage)
-      await activateMembership(plan.name);
-
-      localStorage.setItem("isPaid", "true");
+      // record the simulated payment and activate the membership
+      await activateMembership(plan.name, appliedCoupon?.code);
 
       toast.success("Payment Successful 🎉");
       navigate("/memberdashboard");
