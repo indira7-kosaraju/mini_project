@@ -83,7 +83,7 @@ Never commit the `.env` files. They are already in `.gitignore`.
    npm start
    ```
 
-3. Open http://localhost:3000/mini_project
+3. Open http://localhost:3000
 
 `npm run seed` does nothing if the database already has data. To delete **all** application data and start again, run `npm run seed -- --reset`.
 
@@ -112,15 +112,17 @@ All paths start with `/api`. Protected routes need an `Authorization: Bearer <to
 
 ## Deployment
 
-GitHub Pages can only host the React app, so the API and database must be hosted first.
+The live app uses three services:
 
-1. Host the `server` folder on a Node.js host with a MongoDB Atlas database. Set the variables above, with `CLIENT_ORIGIN` set to the site's origin (for example `https://indira7-kosaraju.github.io`).
-2. Set `REACT_APP_API_URL` in `.env` to the hosted API address.
-3. Publish the frontend:
+| Part | Host | Settings |
+|---|---|---|
+| Database | MongoDB Atlas | Allow network access from Render |
+| API (`server` folder) | Render web service | Root directory `server`, build `npm ci`, start `node server.js`, the `server/.env` variables above, and `CLIENT_ORIGIN` set to the frontend address |
+| Frontend | Vercel | Framework preset Create React App, environment variable `REACT_APP_API_URL` set to the Render address plus `/api` |
 
-   ```bash
-   npm run deploy
-   ```
+`vercel.json` sends every page address to `index.html`, so links and page refreshes work. After changing `REACT_APP_API_URL`, redeploy the frontend, because React reads it only when it builds.
+
+**GitHub Pages (optional):** `npm run deploy` builds the app for `https://indira7-kosaraju.github.io/mini_project`. Add that site's origin to `CLIENT_ORIGIN` on the API.
 
 ## Future enhancements
 
